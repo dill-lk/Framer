@@ -1,0 +1,84 @@
+# 🎬 FRAMER
+
+A pure-Rust, memory-safe, lock-free media engine — the successor to FFmpeg's core.
+
+> **Status:** Phase 0 + Phase 1 backbone implemented and tested.
+> See [`docs/ROADMAP.md`](docs/ROADMAP.md) for the full feature checklist and
+> [`docs/BLUEPRINT.md`](docs/BLUEPRINT.md) for the architecture.
+
+## Workspace crates
+
+| Crate | Role | Status |
+|-------|------|--------|
+| `framer-util` | Errors, `Rational` time, `AlignedBuf`, pixel/sample/color formats, CPU detection | ✅ implemented |
+| `framer-core` | Zero-copy `VideoFrame`/`AudioFrame`, `Packet`, `BufferPool`, graph executor, `ClockSync` | ✅ implemented |
+| `framer-format` | MP4/MKV/TS demux & mux | 🚧 MP4 demux + mux working |
+| `framer-codec` | Decoder/Encoder traits + native codecs (rawvideo) | 🚧 traits + rawvideo |
+| `framer-filter` | scale/crop/overlay + SIMD | ⏳ planned |
+| `framer-cli` | `framer` binary (ffmpeg-style UX) | 🚧 `framer probe` working |
+
+## What works today
+
+- **Zero-copy frames**: `VideoFrame` shares one `Arc<AlignedBuf>` with per-plane
+  `(offset, stride)` descriptors and copy-on-write mutation. No fixed-size arrays,
+  correct row strides, SIMD-aligned.
+- **Bounded, backpressured pipeline**: `Source → Transform* → Sink` nodes each run
+  on their own thread, connected by bounded `crossbeam` channels. EOF is drained
+  through every stage so trailing decoder/encoder output is never lost.
+- **Buffer pool**: recycles allocations to keep the hot path allocation-free.
+- **Clock sync**: `ClockSync` decides Present / Wait / Drop / Duplicate per frame.
+- **Exact time math**: `Rational` with 128-bit-safe rescaling, value equality.
+- **Pure-Rust MP4 demuxer**: a bounds-checked ISO-BMFF box parser that walks
+  `moov → trak → mdia → minf → stbl`, resolves every sample's offset/size/dts
+  from the sample tables (`stts/stsc/stsz/stco/co64/stss`), and emits `Packet`s in
+  interleaved decode order. Malformed input returns errors — never panics.
+  Extracts codec extradata (`avcC`/`esds`) and audio/video parameters.
+- **`framer probe` CLI**: an ffprobe-style inspector. Point it at an MP4 and get
+  streams, codec, resolution, duration, and packet counts in text or JSON.
+- **Pure-Rust MP4 muxer**: writes a complete, demuxable MP4 (`ftyp`/`mdat`/`moov`
+  with regenerated sample tables). Powers `framer remux` (stream copy / `-c copy`).
+  A round-trip test proves demux → mux → demux is lossless.
+- **Codec layer**: `Decoder`/`Encoder` traits (send/receive model, FFI-ready) and
+  a native rawvideo codec. The first **full pipeline** runs through the executor:
+  `Source → decode → Sink`, multi-threaded and backpressured (see
+  `framer-codec/tests/pipeline_e2e.rs`).
+
+## Try it
+
+```bash
+cargo run -p framer-cli -- probe sample.mp4 --count-packets
+cargo run -p framer-cli -- probe sample.mp4 --format json
+cargo run -p framer-cli -- remux sample.mp4 out.mp4   # -c copy fast path
+```
+
+Example output:
+
+```
+Input: sample.mp4
+  Container : MP4 / ISO-BMFF
+  Size      : 604 B (604 bytes)
+  Streams   : 1
+
+  Stream #0 [video]
+    Codec     : h264
+    Time base : 1/1000
+    Duration  : 1.536 s (1536 tb units)
+    Resolution: 320x240
+    Extradata : 6 bytes
+    Packets   : 3
+```
+
+## Build & test
+
+```bash
+cd framer
+cargo build      # clean, zero warnings
+cargo test       # 56 tests passing (incl. remux round-trip + e2e pipeline)
+cargo clippy --all-targets  # zero lints
+cargo run -p framer-cli -- probe sample.mp4
+```
+
+## License
+
+MIT OR Apache-2.0. ⚠️ Note: any future FFI codec wrappers (libx264, fdk-aac, …)
+carry their own licenses — see the license-audit item in the roadmap.

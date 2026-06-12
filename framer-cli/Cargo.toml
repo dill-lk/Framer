@@ -1,0 +1,19 @@
+[package]
+name = "framer-cli"
+description = "The `framer` command-line tool (ffmpeg-style UX, pure Rust)."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+
+[[bin]]
+name = "framer"
+path = "src/main.rs"
+
+[dependencies]
+framer-util.workspace = true
+framer-core = { path = "../framer-core", version = "0.1.0" }
+framer-format = { path = "../framer-format", version = "0.1.0" }
+clap = { version = "4.5", features = ["derive"] }

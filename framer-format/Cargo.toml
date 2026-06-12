@@ -1,0 +1,15 @@
+[package]
+name = "framer-format"
+description = "FRAMER containers: pure-Rust demuxers and muxers (MP4/ISO-BMFF first)."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+framer-util.workspace = true
+framer-core = { path = "../framer-core", version = "0.1.0" }
+thiserror.workspace = true
+tracing.workspace = true

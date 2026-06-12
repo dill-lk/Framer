@@ -1,0 +1,23 @@
+[workspace]
+members = ["framer-util", "framer-core", "framer-format", "framer-codec", "framer-cli"]
+resolver = "2"
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "MIT OR Apache-2.0"
+authors = ["FRAMER contributors"]
+repository = "https://github.com/yourname/framer"
+rust-version = "1.75"
+
+[workspace.dependencies]
+framer-util = { path = "framer-util", version = "0.1.0" }
+thiserror = "1.0"
+tracing = "0.1"
+crossbeam-channel = "0.5"
+smallvec = "1.13"
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1

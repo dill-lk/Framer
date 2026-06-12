@@ -1,0 +1,16 @@
+[package]
+name = "framer-codec"
+description = "FRAMER codecs: Decoder/Encoder traits, a registry, and native pure-Rust codecs (PCM, rawvideo)."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+framer-util.workspace = true
+framer-core = { path = "../framer-core", version = "0.1.0" }
+framer-format = { path = "../framer-format", version = "0.1.0" }
+thiserror.workspace = true
+tracing.workspace = true
