@@ -70,7 +70,7 @@ pub fn build_minimal_mp4() -> Vec<u8> {
     avc1.extend_from_slice(&[0u8; 32]); // compressorname
     avc1.extend_from_slice(&0x0018u16.to_be_bytes()); // depth
     avc1.extend_from_slice(&0xFFFFu16.to_be_bytes()); // pre_defined
-    // avcC config record (a small, recognizable placeholder).
+                                                      // avcC config record (a small, recognizable placeholder).
     let avcc_payload: &[u8] = &[
         0x01, // configurationVersion
         0x42, // AVCProfileIndication (Baseline)
@@ -168,7 +168,7 @@ pub fn build_minimal_mp4() -> Vec<u8> {
     tkhd.extend_from_slice(&0u16.to_be_bytes()); // alternate_group
     tkhd.extend_from_slice(&0u16.to_be_bytes()); // volume
     tkhd.extend_from_slice(&0u16.to_be_bytes()); // reserved
-    // unity matrix (9 x 32-bit)
+                                                 // unity matrix (9 x 32-bit)
     let matrix: [u32; 9] = [0x10000, 0, 0, 0, 0x10000, 0, 0, 0, 0x4000_0000];
     for m in matrix {
         tkhd.extend_from_slice(&m.to_be_bytes());
@@ -373,4 +373,3 @@ mod tests {
         assert_eq!(&mp4[4..8], b"ftyp");
     }
 }
-

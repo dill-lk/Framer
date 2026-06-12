@@ -1,6 +1,12 @@
 # 🎬 FRAMER
 
+[![CI](https://github.com/yourname/framer/actions/workflows/ci.yml/badge.svg)](https://github.com/yourname/framer/actions/workflows/ci.yml)
+[![Release](https://github.com/yourname/framer/actions/workflows/release.yml/badge.svg)](https://github.com/yourname/framer/actions/workflows/release.yml)
+[![License](https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-blue.svg)](#license)
+
 A pure-Rust, memory-safe, lock-free media engine — the successor to FFmpeg's core.
+
+> Replace `yourname` in the badge URLs above with your GitHub username/org.
 
 > **Status:** Phase 0 + Phase 1 backbone implemented and tested.
 > See [`docs/ROADMAP.md`](docs/ROADMAP.md) for the full feature checklist and
@@ -55,8 +61,27 @@ cargo run -p framer-cli -- probe sample.mp4 --count-packets
 cargo run -p framer-cli -- probe sample.mp4 --format json
 cargo run -p framer-cli -- remux sample.mp4 out.mp4   # -c copy fast path
 
-# full pipeline (rawvideo): demux -> decode -> scale -> encode -> mux
-cargo run -p framer-cli -- transcode -i raw.mp4 out.mp4 --vf scale=16:16
+# full pipeline (rawvideo): demux -> decode -> filter chain -> encode -> mux
+cargo run -p framer-cli -- transcode -i raw.mp4 out.mp4 --vf "scale=16:16,crop=8:8:0:0"
+```
+
+## CI / Releases
+
+GitHub Actions are configured under `.github/workflows/`:
+
+- **`ci.yml`** — on every push/PR: `fmt --check`, `clippy -D warnings`, build + test
+  across Linux/macOS/Windows (stable, beta, and the MSRV), plus a docs build.
+- **`release.yml`** — on a `v*.*.*` tag: cross-compiles the `framer` binary for 6
+  targets (Linux gnu/musl/aarch64, macOS x86_64/arm64, Windows), packages them
+  with checksums, and publishes a GitHub Release.
+- **`tag-release.yml`** — manual dispatch to bump the version and push a tag
+  (which triggers `release.yml`).
+- **`dependabot.yml`** — weekly dependency + action updates.
+
+Cut a release locally:
+
+```bash
+git tag v0.1.0 && git push origin v0.1.0   # triggers the release build
 ```
 
 Example output:

@@ -219,7 +219,10 @@ mod tests {
         let ds = d.plane(0).unwrap().stride;
         let tl = d.plane_data(0).unwrap()[0];
         let br = d.plane_data(0).unwrap()[ds + 1];
-        assert!(tl < br, "top-left {tl} should be darker than bottom-right {br}");
+        assert!(
+            tl < br,
+            "top-left {tl} should be darker than bottom-right {br}"
+        );
     }
 
     #[test]

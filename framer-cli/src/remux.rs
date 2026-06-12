@@ -49,11 +49,7 @@ pub fn run(input: &Path, output: &Path) -> Result<()> {
     let out_len = out_data.len();
     fs::write(output, out_data)?;
 
-    println!(
-        "Remuxed {} -> {}",
-        input.display(),
-        output.display()
-    );
+    println!("Remuxed {} -> {}", input.display(), output.display());
     println!(
         "  {} stream(s), {} packet(s), {} bytes of media, {} bytes written",
         streams.len(),

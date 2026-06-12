@@ -15,13 +15,13 @@
 - **Phase 1 — Pipeline Core:** 17 / 18 ✅
 - **Phase 2 — Containers:** 11 / 30 🚧 (MP4 demux + mux)
 - **Phase 3 — Codecs (FFI):** 3 / 16 🚧 (traits + registry)
-- **Phase 4 — Filters & SIMD:** 2 / 28 🚧 (scale filter)
+- **Phase 4 — Filters & SIMD:** 4 / 28 🚧 (scale, crop, chains)
 - **Phase 5 — Native Codecs:** 1 / 22 🚧 (rawvideo)
 - **Phase 6 — CLI & SDK:** 6 / 24 🚧 (probe + remux + transcode)
 - **Phase 7 — Streaming & Protocols:** 0 / 18
 - **Phase 8 — Hardware Accel:** 0 / 12
 - **Phase 9 — Bindings & Ecosystem:** 0 / 14
-- **Phase 10 — Quality, Testing, Release:** 1 / 20
+- **Phase 10 — Quality, Testing, Release:** 3 / 20 🚧 (CI + tests)
 
 ---
 
@@ -160,7 +160,7 @@ The DSP. Where Rust SIMD earns its keep.
 
 ### Filter graph
 - [x] Filter trait over `Frame`s
-- [ ] Filter sub-graph builder (parse `scale=1280:720,crop=...` syntax)
+- [x] Filter sub-graph builder (parse `scale=...,crop=...` chains)
 - [ ] Filter negotiation (format/size auto-insertion of converters)
 - [ ] Multi-input / multi-output filters
 
@@ -168,7 +168,7 @@ The DSP. Where Rust SIMD earns its keep.
 - [ ] `format` / pixel-format convert (yuv↔rgb, etc.)
 - [x] `scale` — bilinear (SIMD kernel pending)
 - [ ] `scale` — bicubic / Lanczos (high quality)
-- [ ] `crop`
+- [x] `crop`
 - [ ] `pad`
 - [ ] `overlay` (alpha compositing)
 - [ ] `transpose` / `rotate` / `flip`
@@ -343,7 +343,7 @@ The stuff that makes it trustworthy, not just cool.
 - [ ] A/V sync regression tests
 - [ ] Round-trip tests (decode→encode→decode)
 - [ ] Memory-leak detection (valgrind on FFI / miri where possible)
-- [ ] Cross-platform CI (Linux/macOS/Windows, x86_64 + ARM)
+- [x] Cross-platform CI (Linux/macOS/Windows, x86_64 + ARM)
 
 ### Benchmarks
 - [ ] `criterion` micro-benchmarks (per filter/codec)
@@ -360,7 +360,7 @@ The stuff that makes it trustworthy, not just cool.
 - [ ] Security policy + advisory process
 - [ ] v0.1 release (vertical slice: MP4+H.264+AAC)
 - [ ] v1.0 release criteria checklist
-- [ ] License compliance audit (GPL/LGPL of wrapped libs!)
+- [~] License compliance audit (MIT/Apache dual-license set; FFI libs TBD)
 - [ ] Reproducible builds
 
 ---

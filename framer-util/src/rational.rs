@@ -171,7 +171,7 @@ mod tests {
     fn rescale_rounds_to_nearest() {
         let from = Rational::new(1, 30); // 30 fps frames
         let to = Rational::new(1, 1000); // ms
-        // frame 1 -> 33.33ms -> 33
+                                         // frame 1 -> 33.33ms -> 33
         assert_eq!(from.rescale(1, to), 33);
     }
 

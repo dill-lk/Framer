@@ -1,0 +1,50 @@
+name: Tag Release
+
+# Manually cut a release: bumps the workspace version, commits, and pushes a tag.
+# The tag push then triggers the Release workflow which builds + publishes binaries.
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "New version, e.g. 0.2.0 (no leading v)"
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  tag:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Validate version
+        run: |
+          if ! [[ "${{ github.event.inputs.version }}" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::version must be semver like 0.2.0"
+            exit 1
+          fi
+
+      - name: Bump workspace version
+        run: |
+          V="${{ github.event.inputs.version }}"
+          # Update [workspace.package] version in the root Cargo.toml.
+          sed -i -E "s/^version = \"[0-9]+\.[0-9]+\.[0-9]+\"/version = \"$V\"/" Cargo.toml
+          grep -n '^version' Cargo.toml
+
+      - name: Verify it still builds
+        uses: dtolnay/rust-toolchain@stable
+      - run: cargo check --workspace
+
+      - name: Commit + tag
+        run: |
+          V="${{ github.event.inputs.version }}"
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add Cargo.toml Cargo.lock || true
+          git commit -m "chore: release v$V"
+          git tag "v$V"
+          git push origin HEAD:main
+          git push origin "v$V"

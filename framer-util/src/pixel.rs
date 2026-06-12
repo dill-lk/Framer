@@ -91,7 +91,7 @@ impl PixelFormat {
     pub fn min_stride(self, idx: usize, width: u32) -> Option<usize> {
         let (pw, _) = self.plane_dimensions(idx, width, 1)?;
         let bytes = match (self, idx) {
-            (PixelFormat::Nv12, 1) => 2,                // interleaved UV: 2 bytes/sample-pair
+            (PixelFormat::Nv12, 1) => 2, // interleaved UV: 2 bytes/sample-pair
             _ => self.per_plane_bytes(idx),
         };
         Some(pw as usize * bytes)

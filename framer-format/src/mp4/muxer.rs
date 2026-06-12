@@ -133,11 +133,7 @@ impl Muxer for Mp4Muxer {
 
         let mut moov_payload = mvhd;
         for (i, t) in self.tracks.iter().enumerate() {
-            moov_payload.extend_from_slice(&build_trak(
-                (i + 1) as u32,
-                t,
-                chunk_offsets[i],
-            )?);
+            moov_payload.extend_from_slice(&build_trak((i + 1) as u32, t, chunk_offsets[i])?);
         }
         let moov = boxed(b"moov", &moov_payload);
 
@@ -204,7 +200,11 @@ fn build_tkhd(track_id: u32, t: &OutTrack) -> Vec<u8> {
     p.extend_from_slice(&[0u8; 8]); // reserved
     p.extend_from_slice(&0u16.to_be_bytes()); // layer
     p.extend_from_slice(&0u16.to_be_bytes()); // alternate_group
-    let volume: u16 = if t.info.kind == MediaKind::Audio { 0x0100 } else { 0 };
+    let volume: u16 = if t.info.kind == MediaKind::Audio {
+        0x0100
+    } else {
+        0
+    };
     p.extend_from_slice(&volume.to_be_bytes());
     p.extend_from_slice(&0u16.to_be_bytes()); // reserved
     for m in UNITY_MATRIX {
@@ -293,10 +293,7 @@ fn build_stbl(t: &OutTrack, chunk_offset: u64) -> Result<Vec<u8>> {
         p.extend_from_slice(b);
     }
     // stss only for video with explicit sync samples (omit if all sync).
-    if t.info.kind == MediaKind::Video
-        && !t.sync.is_empty()
-        && t.sync.len() != t.samples.len()
-    {
+    if t.info.kind == MediaKind::Video && !t.sync.is_empty() && t.sync.len() != t.samples.len() {
         p.extend_from_slice(&build_stss(&t.sync));
     }
     Ok(boxed(b"stbl", &p))
@@ -521,10 +518,7 @@ mod tests {
         while let Some(p) = dem.next_packet().unwrap() {
             got.push((p.dts, p.len(), p.keyframe));
         }
-        assert_eq!(
-            got,
-            vec![(0, 4, true), (512, 5, false), (1024, 6, false)]
-        );
+        assert_eq!(got, vec![(0, 4, true), (512, 5, false), (1024, 6, false)]);
     }
 
     #[test]

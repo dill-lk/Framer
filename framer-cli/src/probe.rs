@@ -55,8 +55,7 @@ pub fn run(path: &Path, format: Format, count_packets: bool) -> Result<()> {
 
 fn looks_like_mp4(data: &[u8]) -> bool {
     // A real MP4 starts with a box whose type is one of these near the front.
-    data.len() >= 12
-        && (&data[4..8] == b"ftyp" || &data[4..8] == b"moov" || &data[4..8] == b"styp")
+    data.len() >= 12 && (&data[4..8] == b"ftyp" || &data[4..8] == b"moov" || &data[4..8] == b"styp")
 }
 
 fn print_text(
@@ -74,10 +73,7 @@ fn print_text(
         println!();
         println!("  Stream #{} [{}]", s.index, kind_str(s.kind));
         println!("    Codec     : {}", codec_str(s.codec));
-        println!(
-            "    Time base : {}/{}",
-            s.time_base.num, s.time_base.den
-        );
+        println!("    Time base : {}/{}", s.time_base.num, s.time_base.den);
         if s.duration > 0 {
             let secs = s.duration as f64 * s.time_base.as_f64();
             println!("    Duration  : {secs:.3} s ({} tb units)", s.duration);
@@ -115,15 +111,24 @@ fn print_json(
     // Hand-rolled JSON to avoid a serde dependency for one command.
     let mut out = String::new();
     out.push_str("{\n");
-    out.push_str(&format!("  \"file\": {},\n", json_str(&path.display().to_string())));
+    out.push_str(&format!(
+        "  \"file\": {},\n",
+        json_str(&path.display().to_string())
+    ));
     out.push_str("  \"container\": \"mp4\",\n");
     out.push_str(&format!("  \"size_bytes\": {size},\n"));
     out.push_str("  \"streams\": [\n");
     for (i, s) in streams.iter().enumerate() {
         out.push_str("    {\n");
         out.push_str(&format!("      \"index\": {},\n", s.index));
-        out.push_str(&format!("      \"kind\": {},\n", json_str(kind_str(s.kind))));
-        out.push_str(&format!("      \"codec\": {},\n", json_str(codec_str(s.codec))));
+        out.push_str(&format!(
+            "      \"kind\": {},\n",
+            json_str(kind_str(s.kind))
+        ));
+        out.push_str(&format!(
+            "      \"codec\": {},\n",
+            json_str(codec_str(s.codec))
+        ));
         out.push_str(&format!(
             "      \"time_base\": \"{}/{}\",\n",
             s.time_base.num, s.time_base.den
@@ -135,7 +140,10 @@ fn print_json(
         out.push_str(&format!("      \"channels\": {},\n", s.channels));
         out.push_str(&format!("      \"extradata_bytes\": {}", s.extradata.len()));
         if counted {
-            out.push_str(&format!(",\n      \"packets\": {}\n", counts[s.index as usize]));
+            out.push_str(&format!(
+                ",\n      \"packets\": {}\n",
+                counts[s.index as usize]
+            ));
         } else {
             out.push('\n');
         }

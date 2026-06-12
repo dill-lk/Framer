@@ -111,7 +111,9 @@ impl RawVideoEncoder {
 impl Encoder for RawVideoEncoder {
     fn send_frame(&mut self, frame: &Frame) -> Result<()> {
         let Frame::Video(v) = frame else {
-            return Err(FramerError::invalid_argument("rawvideo encoder needs video"));
+            return Err(FramerError::invalid_argument(
+                "rawvideo encoder needs video",
+            ));
         };
         let format = v.format();
         // Serialize planes tightly (drop stride padding).

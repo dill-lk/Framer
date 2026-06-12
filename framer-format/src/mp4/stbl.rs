@@ -125,7 +125,7 @@ impl SampleTable {
 
         for (i, entry) in self.stsc.iter().enumerate() {
             let first_chunk = entry.first_chunk.max(1) as usize; // 1-based
-            // The next stsc entry (if any) defines where this run ends.
+                                                                 // The next stsc entry (if any) defines where this run ends.
             let last_chunk = if i + 1 < self.stsc.len() {
                 self.stsc[i + 1].first_chunk.max(1) as usize
             } else {
@@ -258,7 +258,11 @@ fn parse_stss(r: &mut Reader) -> Result<Vec<u32>> {
 
 /// Reject absurd entry counts that would over-allocate before we even read them.
 fn guard_count(count: usize, remaining: usize, entry_bytes: usize) -> Result<()> {
-    if count.checked_mul(entry_bytes).map(|n| n > remaining).unwrap_or(true) {
+    if count
+        .checked_mul(entry_bytes)
+        .map(|n| n > remaining)
+        .unwrap_or(true)
+    {
         return Err(FramerError::invalid_data(format!(
             "declared {count} entries exceed {remaining} remaining bytes"
         )));
@@ -274,7 +278,10 @@ mod tests {
     fn resolve_simple_track() {
         // 4 samples, one chunk, uniform size 100, offset 1000, every sample sync.
         let table = SampleTable {
-            stts: vec![SttsEntry { count: 4, delta: 512 }],
+            stts: vec![SttsEntry {
+                count: 4,
+                delta: 512,
+            }],
             stsc: vec![StscEntry {
                 first_chunk: 1,
                 samples_per_chunk: 4,
@@ -288,7 +295,15 @@ mod tests {
         };
         let samples = table.resolve_samples().unwrap();
         assert_eq!(samples.len(), 4);
-        assert_eq!(samples[0], Sample { offset: 1000, size: 100, dts: 0, keyframe: true });
+        assert_eq!(
+            samples[0],
+            Sample {
+                offset: 1000,
+                size: 100,
+                dts: 0,
+                keyframe: true
+            }
+        );
         assert_eq!(samples[1].offset, 1100);
         assert_eq!(samples[2].offset, 1200);
         assert_eq!(samples[3].dts, 512 * 3);
@@ -298,7 +313,11 @@ mod tests {
     fn keyframe_from_stss() {
         let table = SampleTable {
             stts: vec![SttsEntry { count: 3, delta: 1 }],
-            stsc: vec![StscEntry { first_chunk: 1, samples_per_chunk: 3, sample_description_index: 1 }],
+            stsc: vec![StscEntry {
+                first_chunk: 1,
+                samples_per_chunk: 3,
+                sample_description_index: 1,
+            }],
             stsz: vec![10, 20, 30],
             stsz_uniform: 0,
             sample_count: 3,

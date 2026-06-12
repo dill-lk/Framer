@@ -54,9 +54,11 @@ impl<'a> Reader<'a> {
 
     /// Advance the cursor by `n` bytes.
     pub fn skip(&mut self, n: usize) -> Result<()> {
-        self.seek(self.pos.checked_add(n).ok_or_else(|| {
-            FramerError::invalid_data("skip overflow")
-        })?)
+        self.seek(
+            self.pos
+                .checked_add(n)
+                .ok_or_else(|| FramerError::invalid_data("skip overflow"))?,
+        )
     }
 
     /// Borrow the next `n` bytes and advance.
@@ -181,7 +183,7 @@ mod tests {
         let data = [0x00, 0x01];
         let mut r = Reader::new(&data);
         assert!(r.u32().is_err()); // needs 4 bytes, only 2 present
-        // cursor unmoved on failure
+                                   // cursor unmoved on failure
         assert_eq!(r.pos(), 0);
     }
 

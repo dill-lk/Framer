@@ -247,8 +247,11 @@ mod tests {
         let (result_tx, result_rx) = bounded::<u32>(256);
 
         let (src_rx, src_join) = spawn_source(Counter { n: 0, max: 5 }, DEFAULT_CAPACITY);
-        let (tr_rx, tr_join) =
-            spawn_transform(DoublerWithFlush { flushed: false }, src_rx, DEFAULT_CAPACITY);
+        let (tr_rx, tr_join) = spawn_transform(
+            DoublerWithFlush { flushed: false },
+            src_rx,
+            DEFAULT_CAPACITY,
+        );
         let sink_join = spawn_sink(Collector { sink_tx: result_tx }, tr_rx);
 
         src_join.join().unwrap();

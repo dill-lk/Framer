@@ -7,10 +7,12 @@
 
 use std::sync::mpsc;
 
-use framer_codec::{Decoder, RawVideoDecoder, RawVideoEncoder};
 use framer_codec::Encoder;
+use framer_codec::{Decoder, RawVideoDecoder, RawVideoEncoder};
 use framer_core::frame::VideoFrame;
-use framer_core::graph::{spawn_sink, spawn_source, spawn_transform, Sink, Source, Status, Transform};
+use framer_core::graph::{
+    spawn_sink, spawn_source, spawn_transform, Sink, Source, Status, Transform,
+};
 use framer_core::{Frame, Packet, DEFAULT_CAPACITY};
 use framer_util::{PixelFormat, Rational, Result};
 
@@ -103,5 +105,9 @@ fn full_demux_decode_sink_pipeline() {
 
     let mut pts: Vec<i64> = result_rx.try_iter().collect();
     pts.sort_unstable();
-    assert_eq!(pts, vec![0, 1, 2, 3, 4], "all 5 frames decoded through the graph");
+    assert_eq!(
+        pts,
+        vec![0, 1, 2, 3, 4],
+        "all 5 frames decoded through the graph"
+    );
 }

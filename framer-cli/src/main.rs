@@ -84,7 +84,7 @@ fn main() -> ExitCode {
         Command::Transcode { input, output, vf } => transcode::run(transcode::Options {
             input: &input,
             output: &output,
-            scale: vf.as_deref(),
+            vf: vf.as_deref(),
         }),
     };
 

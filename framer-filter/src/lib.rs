@@ -10,8 +10,10 @@
 
 #![warn(missing_docs)]
 
+pub mod chain;
 pub mod filter;
 pub mod video;
 
+pub use chain::FilterChain;
 pub use filter::Filter;
-pub use video::ScaleFilter;
+pub use video::{CropFilter, ScaleFilter};
