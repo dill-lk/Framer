@@ -1,7 +1,7 @@
 # 🎬 FRAMER
 
-[![CI](https://github.com/dill-lk/framer/actions/workflows/ci.yml/badge.svg)](https://github.com/yourname/framer/actions/workflows/ci.yml)
-[![Release](https://github.com/dill-lk/framer/actions/workflows/release.yml/badge.svg)](https://github.com/yourname/framer/actions/workflows/release.yml)
+[![CI](https://github.com/dill-lk/framer/actions/workflows/ci.yml/badge.svg)](https://github.com/dill-lk/framer/actions/workflows/ci.yml)
+[![Release](https://github.com/dill-lk/framer/actions/workflows/release.yml/badge.svg)](https://github.com/dill-lk/framer/actions/workflows/release.yml)
 [![License](https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-blue.svg)](#license)
 
 A pure-Rust, memory-safe, lock-free media engine — the successor to FFmpeg's core.
