@@ -14,7 +14,7 @@ A pure-Rust, memory-safe, lock-free media engine — the successor to FFmpeg's c
 | `framer-core` | Zero-copy `VideoFrame`/`AudioFrame`, `Packet`, `BufferPool`, graph executor, `ClockSync` | ✅ implemented |
 | `framer-format` | MP4/MKV/TS demux & mux | 🚧 MP4 demux + mux working |
 | `framer-codec` | Decoder/Encoder traits + native codecs (rawvideo) | 🚧 traits + rawvideo |
-| `framer-filter` | scale/crop/overlay + SIMD | ⏳ planned |
+| `framer-filter` | scale/crop/overlay + SIMD | 🚧 bilinear scale |
 | `framer-cli` | `framer` binary (ffmpeg-style UX) | 🚧 `framer probe` working |
 
 ## What works today
@@ -42,6 +42,11 @@ A pure-Rust, memory-safe, lock-free media engine — the successor to FFmpeg's c
   a native rawvideo codec. The first **full pipeline** runs through the executor:
   `Source → decode → Sink`, multi-threaded and backpressured (see
   `framer-codec/tests/pipeline_e2e.rs`).
+- **Bilinear scale filter**: per-plane bilinear resize (correct for YUV chroma +
+  strides), SIMD-ready kernel.
+- **Full transcode pipeline**: `framer transcode -i in.mp4 out.mp4 --vf scale=W:H`
+  runs demux → decode → scale → encode → mux end-to-end (rawvideo today; the
+  pipeline is codec-agnostic for when FFI/native decoders land).
 
 ## Try it
 
@@ -49,6 +54,9 @@ A pure-Rust, memory-safe, lock-free media engine — the successor to FFmpeg's c
 cargo run -p framer-cli -- probe sample.mp4 --count-packets
 cargo run -p framer-cli -- probe sample.mp4 --format json
 cargo run -p framer-cli -- remux sample.mp4 out.mp4   # -c copy fast path
+
+# full pipeline (rawvideo): demux -> decode -> scale -> encode -> mux
+cargo run -p framer-cli -- transcode -i raw.mp4 out.mp4 --vf scale=16:16
 ```
 
 Example output:
@@ -73,7 +81,7 @@ Input: sample.mp4
 ```bash
 cd framer
 cargo build      # clean, zero warnings
-cargo test       # 56 tests passing (incl. remux round-trip + e2e pipeline)
+cargo test       # 61 tests passing (incl. full transcode e2e pipeline)
 cargo clippy --all-targets  # zero lints
 cargo run -p framer-cli -- probe sample.mp4
 ```

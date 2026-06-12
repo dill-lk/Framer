@@ -212,6 +212,155 @@ pub fn build_minimal_mp4() -> Vec<u8> {
     file
 }
 
+/// Build a minimal rawvideo MP4: `n` frames of `w`x`h` YUV420p, each frame's
+/// raw pixel bytes a single sample. Useful for exercising the full
+/// demux→decode→filter→encode→mux pipeline without an external codec.
+pub fn build_rawvideo_mp4(w: u32, h: u32, n: u32) -> Vec<u8> {
+    let timescale = 1000u32;
+    let frame_bytes = (w * h + 2 * (w.div_ceil(2) * h.div_ceil(2))) as usize; // yuv420p
+
+    // mdat payload: n frames, frame f filled with value (f*10) for visibility.
+    let mut mdat_payload = Vec::new();
+    for f in 0..n {
+        mdat_payload.extend(std::iter::repeat((f * 10) as u8).take(frame_bytes));
+    }
+
+    let mut ftyp_payload = Vec::new();
+    ftyp_payload.extend_from_slice(b"isom");
+    ftyp_payload.extend_from_slice(&0u32.to_be_bytes());
+    ftyp_payload.extend_from_slice(b"isomavc1");
+    let ftyp = boxed(b"ftyp", &ftyp_payload);
+    let mdat = boxed(b"mdat", &mdat_payload);
+    let chunk_offset = (ftyp.len() + 8) as u32;
+
+    // raw video sample entry
+    let mut raw = Vec::new();
+    raw.extend_from_slice(&[0u8; 6]);
+    raw.extend_from_slice(&1u16.to_be_bytes()); // data_reference_index
+    raw.extend_from_slice(&0u16.to_be_bytes());
+    raw.extend_from_slice(&0u16.to_be_bytes());
+    raw.extend_from_slice(&[0u8; 12]);
+    raw.extend_from_slice(&(w as u16).to_be_bytes());
+    raw.extend_from_slice(&(h as u16).to_be_bytes());
+    raw.extend_from_slice(&0x0048_0000u32.to_be_bytes());
+    raw.extend_from_slice(&0x0048_0000u32.to_be_bytes());
+    raw.extend_from_slice(&0u32.to_be_bytes());
+    raw.extend_from_slice(&1u16.to_be_bytes());
+    raw.extend_from_slice(&[0u8; 32]);
+    raw.extend_from_slice(&0x0018u16.to_be_bytes());
+    raw.extend_from_slice(&0xFFFFu16.to_be_bytes());
+    let raw_box = boxed(b"raw ", &raw);
+
+    let mut stsd_payload = Vec::new();
+    stsd_payload.extend_from_slice(&1u32.to_be_bytes());
+    stsd_payload.extend_from_slice(&raw_box);
+    let stsd = full_box(b"stsd", 0, 0, &stsd_payload);
+
+    let mut stts = Vec::new();
+    stts.extend_from_slice(&1u32.to_be_bytes());
+    stts.extend_from_slice(&n.to_be_bytes());
+    stts.extend_from_slice(&33u32.to_be_bytes()); // ~30fps in ms
+    let stts = full_box(b"stts", 0, 0, &stts);
+
+    let mut stsc = Vec::new();
+    stsc.extend_from_slice(&1u32.to_be_bytes());
+    stsc.extend_from_slice(&1u32.to_be_bytes());
+    stsc.extend_from_slice(&n.to_be_bytes());
+    stsc.extend_from_slice(&1u32.to_be_bytes());
+    let stsc = full_box(b"stsc", 0, 0, &stsc);
+
+    let mut stsz = Vec::new();
+    stsz.extend_from_slice(&(frame_bytes as u32).to_be_bytes()); // uniform size
+    stsz.extend_from_slice(&n.to_be_bytes());
+    let stsz = full_box(b"stsz", 0, 0, &stsz);
+
+    let mut stco = Vec::new();
+    stco.extend_from_slice(&1u32.to_be_bytes());
+    stco.extend_from_slice(&chunk_offset.to_be_bytes());
+    let stco = full_box(b"stco", 0, 0, &stco);
+
+    let mut stbl_payload = Vec::new();
+    for b in [&stsd, &stts, &stsc, &stsz, &stco] {
+        stbl_payload.extend_from_slice(b);
+    }
+    let stbl = boxed(b"stbl", &stbl_payload);
+    let minf = boxed(b"minf", &stbl);
+
+    let mut hdlr = Vec::new();
+    hdlr.extend_from_slice(&0u32.to_be_bytes());
+    hdlr.extend_from_slice(b"vide");
+    hdlr.extend_from_slice(&[0u8; 12]);
+    hdlr.extend_from_slice(b"VideoHandler\0");
+    let hdlr = full_box(b"hdlr", 0, 0, &hdlr);
+
+    let dur = n * 33;
+    let mut mdhd = Vec::new();
+    mdhd.extend_from_slice(&0u32.to_be_bytes());
+    mdhd.extend_from_slice(&0u32.to_be_bytes());
+    mdhd.extend_from_slice(&timescale.to_be_bytes());
+    mdhd.extend_from_slice(&dur.to_be_bytes());
+    mdhd.extend_from_slice(&0x55c4u16.to_be_bytes());
+    mdhd.extend_from_slice(&0u16.to_be_bytes());
+    let mdhd = full_box(b"mdhd", 0, 0, &mdhd);
+
+    let mut mdia_payload = Vec::new();
+    for b in [&mdhd, &hdlr, &minf] {
+        mdia_payload.extend_from_slice(b);
+    }
+    let mdia = boxed(b"mdia", &mdia_payload);
+
+    let matrix: [u32; 9] = [0x10000, 0, 0, 0, 0x10000, 0, 0, 0, 0x4000_0000];
+    let mut tkhd = Vec::new();
+    tkhd.extend_from_slice(&0u32.to_be_bytes());
+    tkhd.extend_from_slice(&0u32.to_be_bytes());
+    tkhd.extend_from_slice(&1u32.to_be_bytes());
+    tkhd.extend_from_slice(&0u32.to_be_bytes());
+    tkhd.extend_from_slice(&dur.to_be_bytes());
+    tkhd.extend_from_slice(&[0u8; 8]);
+    tkhd.extend_from_slice(&0u16.to_be_bytes());
+    tkhd.extend_from_slice(&0u16.to_be_bytes());
+    tkhd.extend_from_slice(&0u16.to_be_bytes());
+    tkhd.extend_from_slice(&0u16.to_be_bytes());
+    for m in matrix {
+        tkhd.extend_from_slice(&m.to_be_bytes());
+    }
+    tkhd.extend_from_slice(&(w << 16).to_be_bytes());
+    tkhd.extend_from_slice(&(h << 16).to_be_bytes());
+    let tkhd = full_box(b"tkhd", 0, 7, &tkhd);
+
+    let mut trak_payload = Vec::new();
+    trak_payload.extend_from_slice(&tkhd);
+    trak_payload.extend_from_slice(&mdia);
+    let trak = boxed(b"trak", &trak_payload);
+
+    let mut mvhd = Vec::new();
+    mvhd.extend_from_slice(&0u32.to_be_bytes());
+    mvhd.extend_from_slice(&0u32.to_be_bytes());
+    mvhd.extend_from_slice(&timescale.to_be_bytes());
+    mvhd.extend_from_slice(&dur.to_be_bytes());
+    mvhd.extend_from_slice(&0x0001_0000u32.to_be_bytes());
+    mvhd.extend_from_slice(&0x0100u16.to_be_bytes());
+    mvhd.extend_from_slice(&0u16.to_be_bytes());
+    mvhd.extend_from_slice(&[0u8; 8]);
+    for m in matrix {
+        mvhd.extend_from_slice(&m.to_be_bytes());
+    }
+    mvhd.extend_from_slice(&[0u8; 24]);
+    mvhd.extend_from_slice(&2u32.to_be_bytes());
+    let mvhd = full_box(b"mvhd", 0, 0, &mvhd);
+
+    let mut moov_payload = Vec::new();
+    moov_payload.extend_from_slice(&mvhd);
+    moov_payload.extend_from_slice(&trak);
+    let moov = boxed(b"moov", &moov_payload);
+
+    let mut file = Vec::new();
+    file.extend_from_slice(&ftyp);
+    file.extend_from_slice(&mdat);
+    file.extend_from_slice(&moov);
+    file
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

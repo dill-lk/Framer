@@ -16,4 +16,6 @@ path = "src/main.rs"
 framer-util.workspace = true
 framer-core = { path = "../framer-core", version = "0.1.0" }
 framer-format = { path = "../framer-format", version = "0.1.0" }
+framer-codec = { path = "../framer-codec", version = "0.1.0" }
+framer-filter = { path = "../framer-filter", version = "0.1.0" }
 clap = { version = "4.5", features = ["derive"] }

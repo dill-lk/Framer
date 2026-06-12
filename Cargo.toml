@@ -1,5 +1,5 @@
 [workspace]
-members = ["framer-util", "framer-core", "framer-format", "framer-codec", "framer-cli"]
+members = ["framer-util", "framer-core", "framer-format", "framer-codec", "framer-filter", "framer-cli"]
 resolver = "2"
 
 [workspace.package]

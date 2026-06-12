@@ -27,6 +27,8 @@ pub struct CodecParams {
     pub pixel_format: Option<framer_util::PixelFormat>,
     /// Sample format hint for raw audio.
     pub sample_format: Option<framer_util::SampleFormat>,
+    /// Stream time base (for stamping decoded frames).
+    pub time_base: framer_util::Rational,
 }
 
 impl Default for CodecParams {
@@ -40,6 +42,7 @@ impl Default for CodecParams {
             channels: 0,
             pixel_format: None,
             sample_format: None,
+            time_base: framer_util::Rational::new(1, 1),
         }
     }
 }

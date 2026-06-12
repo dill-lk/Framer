@@ -118,7 +118,9 @@ name = "framer-cli"
 version = "0.1.0"
 dependencies = [
  "clap",
+ "framer-codec",
  "framer-core",
+ "framer-filter",
  "framer-format",
  "framer-util",
 ]
@@ -128,6 +130,7 @@ name = "framer-codec"
 version = "0.1.0"
 dependencies = [
  "framer-core",
+ "framer-filter",
  "framer-format",
  "framer-util",
  "thiserror",
@@ -141,6 +144,16 @@ dependencies = [
  "crossbeam-channel",
  "framer-util",
  "smallvec",
+ "thiserror",
+ "tracing",
+]
+
+[[package]]
+name = "framer-filter"
+version = "0.1.0"
+dependencies = [
+ "framer-core",
+ "framer-util",
  "thiserror",
  "tracing",
 ]

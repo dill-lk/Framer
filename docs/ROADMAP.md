@@ -15,9 +15,9 @@
 - **Phase 1 — Pipeline Core:** 17 / 18 ✅
 - **Phase 2 — Containers:** 11 / 30 🚧 (MP4 demux + mux)
 - **Phase 3 — Codecs (FFI):** 3 / 16 🚧 (traits + registry)
-- **Phase 4 — Filters & SIMD:** 0 / 28
+- **Phase 4 — Filters & SIMD:** 2 / 28 🚧 (scale filter)
 - **Phase 5 — Native Codecs:** 1 / 22 🚧 (rawvideo)
-- **Phase 6 — CLI & SDK:** 5 / 24 🚧 (probe + remux)
+- **Phase 6 — CLI & SDK:** 6 / 24 🚧 (probe + remux + transcode)
 - **Phase 7 — Streaming & Protocols:** 0 / 18
 - **Phase 8 — Hardware Accel:** 0 / 12
 - **Phase 9 — Bindings & Ecosystem:** 0 / 14
@@ -159,14 +159,14 @@ Wrap battle-tested C libs in safe traits. Ship fast, replace later.
 The DSP. Where Rust SIMD earns its keep.
 
 ### Filter graph
-- [ ] Filter `Node` over `Frame`s
+- [x] Filter trait over `Frame`s
 - [ ] Filter sub-graph builder (parse `scale=1280:720,crop=...` syntax)
 - [ ] Filter negotiation (format/size auto-insertion of converters)
 - [ ] Multi-input / multi-output filters
 
 ### Video filters 🔴
 - [ ] `format` / pixel-format convert (yuv↔rgb, etc.)
-- [ ] `scale` — bilinear (+ SIMD)
+- [x] `scale` — bilinear (SIMD kernel pending)
 - [ ] `scale` — bicubic / Lanczos (high quality)
 - [ ] `crop`
 - [ ] `pad`
@@ -240,7 +240,7 @@ The face of the project. Make it delightful.
 - [ ] `Transcoder` builder API
 - [ ] Input/output abstraction (file, memory, stream, URL)
 - [ ] High-level "remux" helper (copy streams, change container)
-- [ ] High-level "transcode" helper
+- [~] High-level "transcode" helper (CLI transcode done)
 - [ ] Probe API (return streams/metadata, like ffprobe)
 - [ ] Frame-level read/write API (decode to frames, encode from frames)
 - [ ] Progress callbacks

@@ -11,6 +11,7 @@ use clap::{Parser, Subcommand, ValueEnum};
 
 mod probe;
 mod remux;
+mod transcode;
 
 /// FRAMER — a safe, fast, pure-Rust media engine.
 #[derive(Parser)]
@@ -43,6 +44,18 @@ enum Command {
         /// Output MP4 path.
         output: PathBuf,
     },
+
+    /// Full pipeline: demux -> decode -> filter -> encode -> mux.
+    Transcode {
+        /// Input media file.
+        #[arg(short = 'i', long = "input")]
+        input: PathBuf,
+        /// Output media file.
+        output: PathBuf,
+        /// Video filter, e.g. `scale=1280:720` (ffmpeg-style `-vf`).
+        #[arg(long = "vf")]
+        vf: Option<String>,
+    },
 }
 
 #[derive(Clone, Copy, ValueEnum)]
@@ -68,6 +81,11 @@ fn main() -> ExitCode {
             probe::run(&input, fmt, count_packets)
         }
         Command::Remux { input, output } => remux::run(&input, &output),
+        Command::Transcode { input, output, vf } => transcode::run(transcode::Options {
+            input: &input,
+            output: &output,
+            scale: vf.as_deref(),
+        }),
     };
 
     match result {

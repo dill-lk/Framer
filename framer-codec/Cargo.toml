@@ -14,3 +14,6 @@ framer-core = { path = "../framer-core", version = "0.1.0" }
 framer-format = { path = "../framer-format", version = "0.1.0" }
 thiserror.workspace = true
 tracing.workspace = true
+
+[dev-dependencies]
+framer-filter = { path = "../framer-filter", version = "0.1.0" }

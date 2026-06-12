@@ -13,8 +13,8 @@ use crate::traits::{CodecParams, Decoder, Encoder};
 /// Create a decoder for the given parameters, or error if unsupported.
 pub fn make_decoder(params: &CodecParams) -> Result<Box<dyn Decoder>> {
     match params.codec {
+        CodecId::RawVideo => make_rawvideo_decoder(params),
         CodecId::Pcm => Err(FramerError::unsupported("pcm decoder not yet implemented")),
-        // Rawvideo isn't a distinct CodecId yet; callers use make_rawvideo_decoder.
         other => Err(FramerError::unsupported(format!(
             "no decoder registered for {other:?} (native codecs: rawvideo; FFI codecs pending)"
         ))),
@@ -35,7 +35,7 @@ pub fn make_rawvideo_decoder(params: &CodecParams) -> Result<Box<dyn Decoder>> {
         format,
         params.width,
         params.height,
-        framer_util::Rational::new(1, 1),
+        params.time_base,
     )))
 }
 

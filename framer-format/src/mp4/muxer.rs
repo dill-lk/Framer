@@ -319,6 +319,7 @@ fn build_visual_entry(t: &OutTrack) -> Result<Vec<u8>> {
         CodecId::H264 => b"avc1",
         CodecId::H265 => b"hvc1",
         CodecId::Av1 => b"av01",
+        CodecId::RawVideo => b"raw ",
         other => {
             return Err(FramerError::unsupported(format!(
                 "video codec {other:?} not muxable yet"

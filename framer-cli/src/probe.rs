@@ -165,6 +165,7 @@ fn codec_str(c: CodecId) -> &'static str {
         CodecId::Opus => "opus",
         CodecId::Mp3 => "mp3",
         CodecId::Pcm => "pcm",
+        CodecId::RawVideo => "rawvideo",
         CodecId::Unknown => "unknown",
     }
 }

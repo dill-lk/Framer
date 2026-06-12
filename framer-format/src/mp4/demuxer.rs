@@ -307,6 +307,7 @@ fn parse_stsd(r: &mut Reader) -> Result<StsdInfo> {
         b"avc1" | b"avc3" => CodecId::H264,
         b"hev1" | b"hvc1" => CodecId::H265,
         b"av01" => CodecId::Av1,
+        b"raw " | b"rawv" => CodecId::RawVideo,
         b"mp4a" => CodecId::Aac,
         b"Opus" | b"opus" => CodecId::Opus,
         b".mp3" | b"mp3 " => CodecId::Mp3,
@@ -315,7 +316,10 @@ fn parse_stsd(r: &mut Reader) -> Result<StsdInfo> {
 
     // The sub-boxes (avcC/esds) live after the fixed entry header. Compute where
     // they start, then iterate them within this entry's bounds.
-    let is_video = matches!(out.codec, CodecId::H264 | CodecId::H265 | CodecId::Av1);
+    let is_video = matches!(
+        out.codec,
+        CodecId::H264 | CodecId::H265 | CodecId::Av1 | CodecId::RawVideo
+    );
     let is_audio = matches!(out.codec, CodecId::Aac | CodecId::Opus | CodecId::Mp3);
 
     // Common SampleEntry header: reserved(6) + data_reference_index(2) = 8.

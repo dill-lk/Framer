@@ -33,6 +33,8 @@ pub enum CodecId {
     Mp3,
     /// Uncompressed PCM.
     Pcm,
+    /// Uncompressed (raw) video.
+    RawVideo,
     /// Unknown / unmapped.
     #[default]
     Unknown,
