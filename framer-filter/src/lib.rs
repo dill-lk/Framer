@@ -12,6 +12,7 @@
 
 pub mod chain;
 pub mod filter;
+pub mod simd;
 pub mod video;
 
 pub use chain::FilterChain;

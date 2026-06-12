@@ -15,7 +15,7 @@
 - **Phase 1 — Pipeline Core:** 17 / 18 ✅
 - **Phase 2 — Containers:** 11 / 30 🚧 (MP4 demux + mux)
 - **Phase 3 — Codecs (FFI):** 3 / 16 🚧 (traits + registry)
-- **Phase 4 — Filters & SIMD:** 4 / 28 🚧 (scale, crop, chains)
+- **Phase 4 — Filters & SIMD:** 7 / 28 🚧 (scale, crop, fade, chains, SIMD+dispatch)
 - **Phase 5 — Native Codecs:** 1 / 22 🚧 (rawvideo)
 - **Phase 6 — CLI & SDK:** 6 / 24 🚧 (probe + remux + transcode)
 - **Phase 7 — Streaming & Protocols:** 0 / 18
@@ -176,7 +176,7 @@ The DSP. Where Rust SIMD earns its keep.
 - [ ] `colorspace` / color matrix convert
 - [ ] `eq` (brightness/contrast/gamma/saturation)
 - [ ] `drawtext` / subtitle burn-in
-- [ ] `fade` / `blend`
+- [x] `fade` / `blend` (SIMD alpha-blend)
 - [ ] `deinterlace` (yadif-style)
 - [ ] `denoise`
 
@@ -191,8 +191,8 @@ The DSP. Where Rust SIMD earns its keep.
 - [ ] `atempo` (time-stretch without pitch change)
 
 ### SIMD layer 🟡
-- [ ] Runtime dispatch (scalar / SSE / AVX2 / AVX-512 / NEON)
-- [ ] SIMD pixel-format convert kernels
+- [x] Runtime dispatch (scalar / AVX2 / AVX-512; SSE/NEON fallbacks)
+- [~] SIMD kernels (alpha-blend done; convert/scale pending)
 - [ ] SIMD scale kernels
 - [ ] SIMD audio resample kernels
 - [ ] `rayon` row/tile parallelism for filters
@@ -346,7 +346,7 @@ The stuff that makes it trustworthy, not just cool.
 - [x] Cross-platform CI (Linux/macOS/Windows, x86_64 + ARM)
 
 ### Benchmarks
-- [ ] `criterion` micro-benchmarks (per filter/codec)
+- [~] `criterion` micro-benchmarks (alpha-blend SIMD vs scalar)
 - [ ] End-to-end transcode benchmarks vs FFmpeg
 - [ ] Memory-usage benchmarks vs FFmpeg
 - [ ] Published benchmark report

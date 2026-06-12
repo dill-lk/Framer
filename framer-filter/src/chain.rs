@@ -5,7 +5,7 @@ use framer_core::Frame;
 use framer_util::{FramerError, Result};
 
 use crate::filter::Filter;
-use crate::video::{CropFilter, ScaleFilter};
+use crate::video::{CropFilter, FadeFilter, ScaleFilter};
 
 /// An ordered list of filters applied left-to-right.
 pub struct FilterChain {
@@ -27,9 +27,10 @@ impl FilterChain {
             let f: Box<dyn Filter> = match name.trim() {
                 "scale" => Box::new(ScaleFilter::parse(args)?),
                 "crop" => Box::new(CropFilter::parse(args)?),
+                "fade" => Box::new(FadeFilter::parse(args)?),
                 other => {
                     return Err(FramerError::unsupported(format!(
-                        "unknown filter '{other}' (supported: scale, crop)"
+                        "unknown filter '{other}' (supported: scale, crop, fade)"
                     )))
                 }
             };
