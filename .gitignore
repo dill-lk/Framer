@@ -1,0 +1,18 @@
+# Rust build artifacts
+/target
+**/target
+
+# Cargo lock is kept for binaries (framer-cli); fine to commit.
+
+# Editor / OS
+.DS_Store
+*.swp
+.idea/
+.vscode/
+
+# Generated samples (regenerate via tests)
+# sample.mp4 is kept intentionally as a demo artifact.
+
+# Backtraces
+*.profraw
+/out.mp4

@@ -1,0 +1,16 @@
+[package]
+name = "framer-core"
+description = "FRAMER pipeline core: zero-copy frames, buffer pools, lock-free graph executor, clock sync."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+framer-util.workspace = true
+thiserror.workspace = true
+tracing.workspace = true
+crossbeam-channel.workspace = true
+smallvec.workspace = true

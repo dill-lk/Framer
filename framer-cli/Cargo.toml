@@ -1,0 +1,24 @@
+[package]
+name = "framer-cli"
+description = "The `framer` command-line tool (ffmpeg-style UX, pure Rust)."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+
+[[bin]]
+name = "framer"
+path = "src/main.rs"
+
+[dependencies]
+framer-util.workspace = true
+framer-core = { path = "../framer-core", version = "0.1.0" }
+framer-format = { path = "../framer-format", version = "0.1.0" }
+framer-codec = { path = "../framer-codec", version = "0.1.0" }
+framer-filter = { path = "../framer-filter", version = "0.1.0" }
+# Pinned to a 4.5.x line whose transitive deps stay on edition 2021, so the
+# workspace keeps building on our MSRV (Rust 1.75). Newer clap (4.6+) pulls
+# clap_lex 1.x which requires edition2024 (Rust 1.85+).
+clap = { version = ">=4.5, <4.6", features = ["derive"] }

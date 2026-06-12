@@ -1,0 +1,2 @@
+# Use rustfmt defaults; pin edition so CI and local agree.
+edition = "2021"
