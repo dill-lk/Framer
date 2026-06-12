@@ -12,7 +12,7 @@ rust-version = "1.75"
 
 [workspace.dependencies]
 framer-util = { path = "framer-util", version = "0.1.0" }
-thiserror = "1.0"
+thiserror = "2.0"
 tracing = "0.1"
 crossbeam-channel = "0.5"
 smallvec = "1.13"
