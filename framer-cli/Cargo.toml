@@ -21,4 +21,4 @@ framer-filter = { path = "../framer-filter", version = "0.1.0" }
 # Pinned to a 4.5.x line whose transitive deps stay on edition 2021, so the
 # workspace keeps building on our MSRV (Rust 1.75). Newer clap (4.6+) pulls
 # clap_lex 1.x which requires edition2024 (Rust 1.85+).
-clap = { version = ">=4.5, <4.6", features = ["derive"] }
+clap = { version = ">=4.5, <4.7", features = ["derive"] }
